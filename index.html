@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Past Sounds</title>
+  <style>
+    :root {
+      --bg: #0b0c10;
+      --card: rgba(255,255,255,0.06);
+      --text: #e8e8e8;
+      --muted: rgba(255,255,255,0.7);
+      --accent: #7ee787;
+    }
+
+    html, body {
+      height: 100%;
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+      scroll-behavior: smooth;
+      overflow: hidden; /* we'll scroll inside .scroller */
+    }
+
+    /* Full-page scrolling container */
+    .scroller {
+      height: 100vh;
+      overflow-y: auto;
+      scroll-snap-type: y mandatory;
+    }
+
+    section {
+      height: 100vh;
+      scroll-snap-align: start;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      box-sizing: border-box;
+      position: relative;
+    }
+
+    /* Soft fade/slide in when active */
+    .panel {
+      width: min(920px, 92vw);
+      padding: 28px;
+      border-radius: 20px;
+      background: var(--card);
+      backdrop-filter: blur(10px);
+      box-shadow: 0 10px 40px rgba(0,0,0,0.35);
+      transform: translateY(14px);
+      opacity: 0.0;
+      transition: transform 700ms ease, opacity 700ms ease;
+    }
+    section.is-active .panel {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    h1, h2 {
+      margin: 0 0 12px 0;
+      letter-spacing: 0.2px;
+    }
+    p { margin: 8px 0; color: var(--muted); line-height: 1.5; }
+
+    /* Navigation arrow */
+    .nav {
+      position: absolute;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      color: var(--muted);
+      user-select: none;
+    }
+    .nav button {
+      border: 1px solid rgba(255,255,255,0.18);
+      background: rgba(255,255,255,0.04);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 10px 14px;
+      cursor: pointer;
+      transition: transform 120ms ease, background 200ms ease;
+    }
+    .nav button:hover { background: rgba(255,255,255,0.08); }
+    .nav button:active { transform: scale(0.98); }
+
+    /* Album animation example */
+    .album {
+      width: 180px;
+      height: 180px;
+      border-radius: 999px;
+      background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.22), rgba(255,255,255,0.06) 45%, rgba(0,0,0,0.2));
+      border: 1px solid rgba(255,255,255,0.18);
+      position: relative;
+      margin: 16px 0 18px;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.35);
+      animation: spin 7s linear infinite;
+      animation-play-state: paused; /* only spin when active */
+    }
+    section.is-active .album {
+      animation-play-state: running;
+    }
+    .album::after {
+      content: "";
+      position: absolute;
+      inset: 50%;
+      width: 18px;
+      height: 18px;
+      transform: translate(-50%, -50%);
+      border-radius: 999px;
+      background: rgba(0,0,0,0.35);
+      border: 1px solid rgba(255,255,255,0.12);
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Video styling */
+    video {
+      width: min(820px, 92vw);
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,0.14);
+      box-shadow: 0 10px 40px rgba(0,0,0,0.35);
+      margin-top: 14px;
+      background: black;
+    }
+
+    /* Start button */
+    .primary {
+      background: rgba(126, 231, 135, 0.15);
+      border: 1px solid rgba(126, 231, 135, 0.45);
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .primary:hover { background: rgba(126, 231, 135, 0.22); }
+
+    /* Small “hint chip” */
+    .chip {
+      display: inline-flex;
+      gap: 8px;
+      align-items: center;
+      border: 1px solid rgba(255,255,255,0.16);
+      background: rgba(255,255,255,0.04);
+      padding: 8px 12px;
+      border-radius: 999px;
+      color: var(--muted);
+      font-size: 14px;
+      margin-top: 8px;
+    }
+    .dot {
+      width: 10px; height: 10px; border-radius: 999px;
+      background: var(--accent);
+      box-shadow: 0 0 18px rgba(126,231,135,0.35);
+    }
+  </style>
+</head>
+<body>
+  <div class="scroller" id="scroller">
+    <!-- 0) Head page -->
+    <section id="s0" class="is-active">
+      <div class="panel">
+        <h1>Past Sounds</h1>
+        <p>Scroll down or press the arrow to explore short mystery audio clips. Try to guess them before revealing the answer.</p>
+        <button class="primary" id="startBtn">Start (enable audio)</button>
+        <div class="chip"><span class="dot"></span> Tip: browsers require a click before audio can play.</div>
+      </div>
+      <div class="nav">
+        <span>Next</span>
+        <button data-next>›</button>
+      </div>
+    </section>
+
+    <!-- 1) Guess page (audio + animation) -->
+    <section id="s1" data-audio="assets/clip1.mp3">
+      <div class="panel">
+        <h2>Guess the sound</h2>
+        <p>What sound is this? Think about where/when you might have heard it.</p>
+        <div class="album" aria-label="rotating album"></div>
+        <p><strong>Prompt:</strong> “Guess what sounds are these.”</p>
+      </div>
+      <div class="nav">
+        <button data-prev>‹</button>
+        <span>Reveal</span>
+        <button data-next>›</button>
+      </div>
+    </section>
+
+    <!-- 2) Answer page (video) -->
+    <section id="s2" data-video="assets/answer1.mp4">
+      <div class="panel">
+        <h2>Answer</h2>
+        <p>This was: <strong>[Put answer here]</strong> — a short description/story prompt can go here.</p>
+        <video controls preload="metadata">
+          <source src="assets/answer1.mp4" type="video/mp4" />
+          Sorry, your browser can’t play this video.
+        </video>
+      </div>
+      <div class="nav">
+        <button data-prev>‹</button>
+        <span>Next clip</span>
+        <button data-next>›</button>
+      </div>
+    </section>
+
+    <!-- 3) Another guess page -->
+    <section id="s3" data-audio="assets/clip2.mp3">
+      <div class="panel">
+        <h2>Guess the sound</h2>
+        <p>Clip #2. What is it?</p>
+        <div class="album"></div>
+        <p class="chip"><span class="dot"></span> Optional: show a hint here after 5 seconds.</p>
+      </div>
+      <div class="nav">
+        <button data-prev>‹</button>
+        <span>Reveal</span>
+        <button data-next>›</button>
+      </div>
+    </section>
+
+    <!-- 4) Another answer page -->
+    <section id="s4" data-video="assets/answer2.mp4">
+      <div class="panel">
+        <h2>Answer</h2>
+        <p>This was: <strong>[Put answer here]</strong>.</p>
+        <video controls preload="metadata">
+          <source src="assets/answer2.mp4" type="video/mp4" />
+        </video>
+      </div>
+      <div class="nav">
+        <button data-prev>‹</button>
+        <span>Done</span>
+        <button data-next>›</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- Hidden audio element we reuse for clips -->
+  <audio id="player" preload="auto"></audio>
+
+  <script>
+    const scroller = document.getElementById("scroller");
+    const sections = Array.from(document.querySelectorAll("section"));
+    const audioPlayer = document.getElementById("player");
+    const startBtn = document.getElementById("startBtn");
+
+    let audioUnlocked = false;
+
+    // 1) Unlock audio with a user gesture
+    startBtn?.addEventListener("click", async () => {
+      try {
+        audioPlayer.src = "";       // keep empty
+        audioPlayer.muted = true;   // try a silent play to satisfy gesture requirement
+        await audioPlayer.play().catch(() => {});
+        audioPlayer.pause();
+        audioPlayer.muted = false;
+        audioUnlocked = true;
+        startBtn.textContent = "Audio enabled ✓";
+        startBtn.disabled = true;
+        startBtn.style.opacity = 0.7;
+      } catch (e) {
+        console.warn("Audio unlock failed:", e);
+      }
+    });
+
+    // 2) Click navigation
+    document.addEventListener("click", (e) => {
+      const t = e.target;
+      if (!(t instanceof HTMLElement)) return;
+
+      if (t.hasAttribute("data-next")) {
+        scrollBySection(+1);
+      } else if (t.hasAttribute("data-prev")) {
+        scrollBySection(-1);
+      }
+    });
+
+    function getActiveIndex() {
+      const top = scroller.scrollTop;
+      const h = window.innerHeight;
+      return Math.round(top / h);
+    }
+
+    function scrollBySection(dir) {
+      const idx = getActiveIndex();
+      const next = Math.min(sections.length - 1, Math.max(0, idx + dir));
+      sections[next].scrollIntoView({ behavior: "smooth" });
+    }
+
+    // 3) Play audio for active "guess" sections; pause otherwise
+    //    Auto-play video only when active (muted autoplay is more likely to work; we keep it manual via controls)
+    const io = new IntersectionObserver((entries) => {
+      // pick the most visible section
+      const visible = entries
+        .filter(en => en.isIntersecting)
+        .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+
+      if (!visible) return;
+
+      sections.forEach(s => s.classList.remove("is-active"));
+      const activeSection = visible.target;
+      activeSection.classList.add("is-active");
+
+      // Pause any videos not in the active section
+      sections.forEach(s => {
+        s.querySelectorAll("video").forEach(v => {
+          if (s !== activeSection && !v.paused) v.pause();
+        });
+      });
+
+      // Handle audio
+      const audioSrc = activeSection.getAttribute("data-audio");
+      if (audioSrc && audioUnlocked) {
+        if (audioPlayer.src !== new URL(audioSrc, location.href).href) {
+          audioPlayer.src = audioSrc;
+        }
+        audioPlayer.currentTime = 0;
+        audioPlayer.play().catch(() => {
+          // If blocked, user can click Start again / or you can show a prompt.
+        });
+      } else {
+        // no audio on this page → stop audio
+        if (!audioPlayer.paused) audioPlayer.pause();
+      }
+    }, {
+      root: scroller,
+      threshold: [0.55, 0.7, 0.85]
+    });
+
+    sections.forEach(s => io.observe(s));
+
+    // Optional: allow keyboard navigation
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowDown" || e.key === "PageDown") scrollBySection(+1);
+      if (e.key === "ArrowUp" || e.key === "PageUp") scrollBySection(-1);
+    });
+  </script>
+</body>
+</html>
